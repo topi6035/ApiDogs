@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content=", initial-scale=1.0">
+    <link rel="stylesheet" href="index.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>Api</title>
+</head>
+<body class="bg-dark">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">Navbar scroll</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarScroll">
+      <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll" style="--bs-scroll-height: 100px;">
+        <li class="nav-item">
+          <a class="nav-link " href="release_title" onclick="handleInputChange(event)">Title</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="artist" onclick="handleInputChange(event)">Artist</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="album" onclick="handleInputChange(event)">Album</a>
+        </li>
+      </ul>
+      <form class="d-flex" role="search">
+        <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" id="input"  oninput="getData(event)"/>
+        <button class="btn btn-outline-success" type="submit" onclick="getData(event)">Search</button>
+      </form>
+    </div>
+  </div>
+</nav>
+    <!-- <input type="text" id="input" placeholder="Enter something..." oninput="getData(event)" > -->
+    <div class="opt">
+        <button id="pasteBtn" onclick="getData(event)">Paste from Clipboard</button>
+<button onclick="getData()">back</button>
+    </div>
+    <p id="title" ></p>
+    <div id="lista">
+    </div>
+    
+    <!-- Place this at the very end of your body tag -->
+<nav aria-label="Page navigation example">
+  <ul class="pagination justify-content-center">
+    <li role="button" class="page-item"><p class="page-link" onclick="prevPage(prev)"><</p></li>
+    <li role="button" class="page-item"><p class="page-link" onclick="nextPage(next)">></p></li>
+  </ul>
+</nav>
+</body>
+<script src="index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</html>
