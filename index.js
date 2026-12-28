@@ -6,38 +6,31 @@ var type = '';
 var next = '';
 var prev = '';
 var re_url = '';
-pasteBtn.addEventListener('mousedown', async () => {
-  try {
-    // Request permission and read text from clipboard
-    const text = await navigator.clipboard.readText();
 
-    // Assign the retrieved text to the input field's value
-    myInput.value = text;
-    // console.log('Text successfully pasted from clipboard.');
-  } catch (err) {
-    console.error('Failed to read clipboard contents: ', err);
-    alert('Paste failed! Please allow clipboard permissions if prompted.');
-  }
-  const lista = document.getElementById('lista');
-  lista.innerHTML = ''; // Clear the list before adding new items
-});
 
 async function handleInputChange(e) {
   e.preventDefault(); // Prevent the default action of the link
-  let texto = event.target.getAttribute('href'); 
+  let texto = event.target.getAttribute('href');
   type = texto;
-    console.log(texto); 
-    // event.target.classList.toggle('active');
-    for (let i = 0; i < enlaces.length; i++) {
-      enlaces[i].classList.remove('active');
-    }
-    event.target.classList.add('active');
-    getData();
+  console.log(texto);
+  // event.target.classList.toggle('active');
+  for (let i = 0; i < enlaces.length; i++) {
+    enlaces[i].classList.remove('active');
+  }
+  event.target.classList.add('active');
+  getData();
 };
+async function getClear(event) {
+  if (myInput.value.length == 0) {
+    lista.innerHTML = '';
+    document.getElementById('paginations').classList.add('d-none')
+  };
 
+}
 async function getData(event) {
   lista.innerHTML = ''; // Clear the list before adding new items
-  var artist = myInput.value.split(']').pop().replace('[', '').trim().split(' - ')[0];
+  var artist = myInput.value;
+
   // const artist = myInput.value
   // if (!artist) {
   //   console.error('No artist name found in the input.');
@@ -45,46 +38,53 @@ async function getData(event) {
   //   return;
   // }
   const url = `https://api.discogs.com/database/search?q=${(artist)}&type=${type}&per_page=21&page=1&key=mCziblCiKpnCkOnWaXRQ&secret=gLRZnYjPCSOgiAhvKAUMnKxYRurvbjCk`;
-  console.log(artist, url);
-  try {
-    const response = await fetch(url);
-    // console.log(response);
+  console.log(artist, type);
+  if (artist.length == 0) {
+    console.log('lel');
+    lista.innerHTML = ''; // Clear the list before adding new items
+  } else {
+    document.getElementById('paginations').classList.remove('d-none')
+    try {
+      const response = await fetch(url);
+      console.log(response);
 
-    // Check if the HTTP status code is OK (200-299)
-    if (!response.ok) {
-      throw Error(`Response status: ${response.status}`);
+      // Check if the HTTP status code is OK (200-299)
+      if (!response.ok) {
+        throw Error(`Response status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      // document.getElementById('title').textContent = data.results[0].title;
+      // console.log(data.pagination.urls.next);
+      for (let i = 0; i < data.results.length; i++) {
+        const result = data.results[i];
+        const lista = document.getElementById('lista');
+        const nuevoElemento = document.createElement('div');
+        nuevoElemento.appendChild(document.createElement('img')).src = result.cover_image;
+        nuevoElemento.appendChild(document.createElement('p')).textContent = result.title;
+        nuevoElemento.appendChild(document.createElement('p')).textContent = result.year;
+
+        nuevoElemento.classList.add('result-item');
+        lista.appendChild(nuevoElemento);
+        const item = document.getElementsByClassName('result-item')[i];
+        item.addEventListener('click', () => {
+          getArtistData(result.resource_url);
+          // alert('ddd');
+          // window.location.assign("/info.html");
+
+        });
+        // r_url = result.resource_url;
+
+      }
+      next = data.pagination.urls.next;
+      prev = data.pagination.urls.prev
+
+
+    } catch (error) {
+      console.error('Error fetching data:', error.message);
     }
-
-    const data = await response.json();
-    // document.getElementById('title').textContent = data.results[0].title;
-    console.log(data.pagination.urls.next);
-    for (let i = 0; i < data.results.length; i++) {
-      const result = data.results[i];
-      const lista = document.getElementById('lista');
-      const nuevoElemento = document.createElement('div');
-      nuevoElemento.appendChild(document.createElement('img')).src = result.cover_image;
-      nuevoElemento.appendChild(document.createElement('p')).textContent = result.title;
-      nuevoElemento.appendChild(document.createElement('p')).textContent = result.year;
-
-      nuevoElemento.classList.add('result-item');
-      lista.appendChild(nuevoElemento);
-      const item = document.getElementsByClassName('result-item')[i];
-          item.addEventListener('click', () => {
-            getArtistData(result.resource_url);
-            // alert('ddd');
-    
-          });
-      // r_url = result.resource_url;
-
-    }
-    next = data.pagination.urls.next;
-    prev = data.pagination.urls.prev
-
-
-  } catch (error) {
-    console.error('Error fetching data:', error.message);
   }
-  document.getElementById('title').textContent = myInput.value.split(']').pop().replace('[', '').trim().split(' - ')[0];
+  // document.getElementById('title').textContent = myInput.vsalue.split(']').pop().replace('[', '').trim().split(' - ')[0];
 
 };
 
@@ -96,14 +96,15 @@ async function getData(event) {
 
 async function getArtistData(e) {
   // console.log('Fetching artist data...', e);
-  lista.innerHTML = ''; // Clear the list before adding new items
-  
-  const nuevoElemento = document.createElement('div');
-  
+  info_get.innerHTML = '';  
+  document.getElementById('lista').classList.add('d-none')
+  document.getElementById('paginations').classList.add('d-none')
+  const nuevoElemento = document.getElementById('info_get');
+nuevoElemento.appendChild(document.createElement('button')).classList.add('btn-close', 'start-0', 'position-sticky', 'start-100', 'left-0','fs-2')
   fetch(e + '?key=mCziblCiKpnCkOnWaXRQ&secret=gLRZnYjPCSOgiAhvKAUMnKxYRurvbjCk')
-  .then(response => response.json())
-  .then(data => {
-    console.log('Detailed data:', data);
+    .then(response => response.json())
+    .then(data => {
+      console.log('Detailed data:', data);
       var head = document.createElement('div');
       if (data.images && data.images.length > 0) {
         head.appendChild(document.createElement('img')).src = data.images[0].uri;
@@ -152,108 +153,111 @@ async function getArtistData(e) {
         imagesContainer.classList.add('images-container');
         for (let i = 1; i < data.images.length; i++) {
           imagesContainer.appendChild(document.createElement('img')).src = data.images[i].uri;
+          
         }
+        document.querySelector('.images-container').addEventListener('click', (e) =>{
+            window.location.assign(e.srcElement.src);
+            console.log(e.srcElement.src);
+            
+          })
       }
+
       nuevoElemento.classList.add('result-artist');
-      lista.appendChild(nuevoElemento);
+      nuevoElemento.classList.remove('d-none');
+      // lista.appendChild(nuevoElemento);
+      const close = document.querySelector('.btn-close');
+      close.addEventListener('click', () =>{
+        info_get.innerHTML = '';
+        nuevoElemento.classList.add('d-none');
+        document.getElementById('paginations').classList.remove('d-none')
+        document.getElementById('lista').classList.remove('d-none')
+      })
     })
 
 
-  lista.appendChild(nuevoElemento);
+  // lista.appendChild(nuevoElemento);
 
 }
 
 
-// window.addEventListener('scroll', () => {
-//   const totalPageHeight = document.documentElement.scrollHeight;
-//   const scrollPosition = window.innerHeight + window.scrollY;
 
-//   // Check if the user is within 5px of the bottom
-//   if (scrollPosition >= totalPageHeight - 0.9) {
-//     // console.log('Reached the bottom!' + next);
-//     // scrollDown();
-//     return
-//   }
-// });
+async function nextPage(e) {
+  console.log(e);
+  lista.innerHTML = '';
+  try {
+    const response = await fetch(e);
+    // console.log(response);
 
-
-
-    async function nextPage(e) {
-      console.log(e);
-    lista.innerHTML = '';
-      try {
-        const response = await fetch(e);
-        // console.log(response);
-    
-        // Check if the HTTP status code is OK (200-299)
-        if (!response.ok) {
-          throw Error(`Response status: ${response.status}`);
-        }
-    
-        const data = await response.json();
-        // document.getElementById('title').textContent = data.results[0].title;
-        // console.log(data.pagination.urls.next);
-        for (let i = 0; i < data.results.length; i++) {
-          const result = data.results[i];
-          const lista = document.getElementById('lista');
-          const nuevoElemento = document.createElement('div');
-          nuevoElemento.appendChild(document.createElement('img')).src = result.cover_image;
-          nuevoElemento.appendChild(document.createElement('p')).textContent = result.title;
-          nuevoElemento.appendChild(document.createElement('p')).textContent = result.year;
-    
-          nuevoElemento.classList.add('result-item');
-          lista.appendChild(nuevoElemento);
-          const item = document.getElementsByClassName('result-item')[i];
-          item.addEventListener("click", () => {
-            getArtistData(result.resource_url);
-            // alert('ddd');
-    
-          });
-        }
-        next = data.pagination.urls.next;
-        prev = data.pagination.urls.prev
-    
-      } catch (error) {
-        console.error('Error fetching data:', error.message);
-      }
+    // Check if the HTTP status code is OK (200-299)
+    if (!response.ok) {
+      throw Error(`Response status: ${response.status}`);
     }
 
-    async function prevPage(e) {
-      console.log('prev',e);
-    lista.innerHTML = '';
-      try {
-        const response = await fetch(e);
-        // console.log(response);
-    
-        // Check if the HTTP status code is OK (200-299)
-        if (!response.ok) {
-          throw Error(`Response status: ${response.status}`);
-        }
-    
-        const data = await response.json();
-        // document.getElementById('title').textContent = data.results[0].title;
-        // console.log(data.pagination.urls.next);
-        for (let i = 0; i < data.results.length; i++) {
-          const result = data.results[i];
-          const lista = document.getElementById('lista');
-          const nuevoElemento = document.createElement('div');
-          nuevoElemento.appendChild(document.createElement('img')).src = result.cover_image;
-          nuevoElemento.appendChild(document.createElement('p')).textContent = result.title;
-          nuevoElemento.appendChild(document.createElement('p')).textContent = result.year;
-    
-          nuevoElemento.classList.add('result-item');
-          lista.appendChild(nuevoElemento);
-          const item = document.getElementsByClassName('result-item')[i];
-          item.addEventListener("click", () => {
-            getArtistData(result.resource_url);
-            // alert('ddd');
-    
-          });
-        }
-        next = data.pagination.urls.next;
-        prev = data.pagination.urls.prev
-    
-      } catch (error) {
-        console.error('Error fetching data:', error.message);
-      }
+    const data = await response.json();
+    // document.getElementById('title').textContent = data.results[0].title;
+    // console.log(data.pagination.urls.next);
+    for (let i = 0; i < data.results.length; i++) {
+      const result = data.results[i];
+      const lista = document.getElementById('lista');
+      const nuevoElemento = document.createElement('div');
+      nuevoElemento.appendChild(document.createElement('img')).src = result.cover_image;
+      nuevoElemento.appendChild(document.createElement('p')).textContent = result.title;
+      nuevoElemento.appendChild(document.createElement('p')).textContent = result.year;
+
+      nuevoElemento.classList.add('result-item');
+      lista.appendChild(nuevoElemento);
+      const item = document.getElementsByClassName('result-item')[i];
+      item.addEventListener("click", () => {
+        getArtistData(result.resource_url);
+        // alert('ddd');
+
+      });
     }
+    next = data.pagination.urls.next;
+    prev = data.pagination.urls.prev
+
+  } catch (error) {
+    console.error('Error fetching data:', error.message);
+  }
+}
+
+async function prevPage(e) {
+  console.log('prev', e);
+  lista.innerHTML = '';
+  try {
+    const response = await fetch(e);
+    // console.log(response);
+
+    // Check if the HTTP status code is OK (200-299)
+    if (!response.ok) {
+      throw Error(`Response status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    // document.getElementById('title').textContent = data.results[0].title;
+    // console.log(data.pagination.urls.next);
+    for (let i = 0; i < data.results.length; i++) {
+      const result = data.results[i];
+      const lista = document.getElementById('lista');
+      const nuevoElemento = document.createElement('div');
+      nuevoElemento.appendChild(document.createElement('img')).src = result.cover_image;
+      nuevoElemento.appendChild(document.createElement('p')).textContent = result.title;
+      nuevoElemento.appendChild(document.createElement('p')).textContent = result.year;
+
+      nuevoElemento.classList.add('result-item');
+      lista.appendChild(nuevoElemento);
+      const item = document.getElementsByClassName('result-item')[i];
+      item.addEventListener("click", () => {
+        getArtistData(result.resource_url);
+        // alert('ddd');
+
+      });
+    }
+    next = data.pagination.urls.next;
+    prev = data.pagination.urls.prev
+
+  } catch (error) {
+    console.error('Error fetching data:', error.message);
+  }
+}
+
